@@ -33,6 +33,22 @@ describe('useShowMore', () => {
     expect(result.current.visibleItems).toEqual([1, 2, 3, 4])
   })
 
+  it('показує лише кількість елементів останньої порції й дає згорнути список', () => {
+    const { result } = renderHook(() => useShowMore(numbers.slice(0, 5), 4))
+    act(() => result.current.showMore())
+    expect(result.current.visibleItems).toEqual([1, 2, 3, 4, 5])
+    expect(result.current.nextCount).toBe(0)
+    expect(result.current.isExpanded).toBe(true)
+    act(() => result.current.collapse())
+    expect(result.current.visibleItems).toEqual([1, 2, 3, 4])
+  })
+
+  it.each([0, -1, 1.5])('rejects invalid step %s', (step) => {
+    expect(() => renderHook(() => useShowMore(numbers, step))).toThrow(
+      'step must be a positive integer',
+    )
+  })
+
   it('ShowMore тепер побудований на useShowMore', () => {
     render(<ShowMore items={numbers}>{() => null}</ShowMore>)
     expect(useShowMore).toHaveBeenCalled()

@@ -1,13 +1,21 @@
-/**
- * Показує перші `step` елементів з `items` і кнопку, що показує наступні.
- *
- * Використання:
- *   <ShowMore items={reviews} step={3}>
- *     {(visibleItems) => <ul>…</ul>}
- *   </ShowMore>
- *
- * Вимоги — у тестах tests/ShowMore.test.jsx.
- */
-export default function ShowMore() {
-  throw new Error('Not implemented: ShowMore')
+import { useShowMore } from '../hooks/useShowMore.js'
+
+export default function ShowMore({ items, step = 3, children }) {
+  const { visibleItems, isExpanded, nextCount, showMore, collapse } =
+    useShowMore(items, step)
+
+  return (
+    <>
+      {children(visibleItems)}
+      {nextCount > 0 || isExpanded ? (
+        <button
+          type="button"
+          className="show-more"
+          onClick={isExpanded ? collapse : showMore}
+        >
+          {isExpanded ? 'Згорнути' : `Показати ще ${nextCount}`}
+        </button>
+      ) : null}
+    </>
+  )
 }
