@@ -16,17 +16,16 @@ code challenges ви зробите вкладки складеним компо
 
 - код ЛР-7, уже готовий: хуки `useLocalStorage`, `useCountdown` і
   `useShowMore` у `src/hooks/`, компоненти `TimerView` і `ShowMore`;
-- `src/components/ProductTabs.jsx` — перша спроба вкладок: сам імпортує три
-  розділи й показує обраний через `&&`;
+- `src/components/Tabs.jsx` — складений компонент із частинами `Tabs.List`,
+  `Tabs.Tab` і `Tabs.Panel`; вміст передається через `children`, а стан —
+  через контекст. Неактивні панелі лишаються в DOM;
 - `src/components/Button.jsx` — `<button type="button">`, який передає всі
   props далі. Ним користуються `ProductCard` і `TimerView`;
 - `src/analytics.js` — `track(event, data)`, імітація сервісу аналітики:
   замість надсилання на сервер пише рядок `[analytics] …` у Console;
 - у `ProductCard` — кнопка «Додати в кошик» і рядок «У кошику: N»; у
   `TimerView` перша кнопка таймера проходить через `withAnalytics`;
-- заготовки з описом API в коментарі: `src/components/Tabs.jsx` кидає
-  помилку `Not implemented`, а `src/hoc/withAnalytics.jsx` поки повертає
-  компонент без змін;
+- `src/hoc/withAnalytics.jsx` поки повертає компонент без змін;
 - тести Vitest і React Testing Library в `tests/`, по файлу на challenge:
   `withAnalytics.test.jsx` перевіряє `withAnalytics` і кнопку «Додати в
   кошик». Тестів ЛР-7 тут немає. Файли в `tests/` не змінюйте;

@@ -1,7 +1,7 @@
 /* Стилі всієї сторінки. Класи вже стоять у розмітці компонентів. Для
    вкладок, які ви напишете, є два: .tabs — обгортка вкладок і панелей,
-   .tab-list — ряд вкладок. Обрану вкладку виділяє клас .active (так робить
-   ProductTabs) або атрибут aria-selected="true". */
+   .tab-list — ряд вкладок. Обрану вкладку позначають клас .active та
+   атрибут aria-selected="true". */
 
 :root {
   font-family: Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
