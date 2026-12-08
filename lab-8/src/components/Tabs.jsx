@@ -82,9 +82,7 @@ function TabsTab({
       aria-controls={`${idPrefix}-panel-${encodedValue}`}
       aria-selected={selected}
       tabIndex={selected ? 0 : -1}
-      className={[className, selected ? 'active' : '']
-        .filter(Boolean)
-        .join(' ')}
+      className={className}
       onClick={(event) => {
         selectTab(value)
         onClick?.(event)
