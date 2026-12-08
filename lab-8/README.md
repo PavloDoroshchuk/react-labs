@@ -25,12 +25,11 @@ code challenges ви зробите вкладки складеним компо
   замість надсилання на сервер пише рядок `[analytics] …` у Console;
 - у `ProductCard` — кнопка «Додати в кошик» і рядок «У кошику: N»; у
   `TimerView` перша кнопка таймера проходить через `withAnalytics`;
-- `src/hoc/withAnalytics.jsx` поки повертає компонент без змін;
+- `src/hoc/withAnalytics.jsx` — HOC для надсилання подій і їхніх даних до
+  аналітики; кнопки кошика й таймерів використовують його;
 - тести Vitest і React Testing Library в `tests/`, по файлу на challenge:
   `withAnalytics.test.jsx` перевіряє `withAnalytics` і кнопку «Додати в
   кошик». Тестів ЛР-7 тут немає. Файли в `tests/` не змінюйте;
-- `npm run lint` показує одну помилку. Її ви виправите в останньому
-  challenge;
 - стилі всієї сторінки в `src/index.css`, зокрема для вкладок.
 
 ## Команди
