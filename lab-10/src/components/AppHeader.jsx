@@ -1,4 +1,4 @@
-import { useCart } from '../hooks/useCart.js'
+import { useCart } from '../features/cart/useCart.js'
 import { paths } from '../utils/paths.js'
 import Link from './Link.jsx'
 

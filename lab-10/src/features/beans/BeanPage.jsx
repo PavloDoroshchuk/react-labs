@@ -4,7 +4,7 @@ import ProductCard from './ProductCard.jsx'
 import RelatedProducts from './RelatedProducts.jsx'
 import ReviewList from './ReviewList.jsx'
 import Tabs from './Tabs.jsx'
-import { beans } from '../../data/beans.js'
+import { beans } from './data/beans.js'
 import { brewMethods } from './data/brewMethods.js'
 import { reviews } from './data/reviews.js'
 

@@ -1,5 +1,5 @@
-import BeanCard from '../../components/BeanCard.jsx'
-import { beans } from '../../data/beans.js'
+import BeanCard from '../beans/BeanCard.jsx'
+import { beans } from '../beans/data/beans.js'
 
 export default function CatalogPage() {
   return (
