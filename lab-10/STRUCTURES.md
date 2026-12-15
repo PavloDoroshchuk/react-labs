@@ -16,7 +16,7 @@
 | ---------------------- | --- | --------------------------------------------------------------------------------------------------------------------------------- |
 | За типом файлів (§4.3) |     |                                                                                                                                   |
 | Гібридна (§4.7)        | 6   | app, routes/cart, routes/cart/components, shared/features/cart/components, shared/features/cart/hooks, shared/features/cart/store |
-| Пакет (§4.10)          |     |                                                                                                                                   |
+| Пакет (§4.10)          | 5   | app, packages/cart/state, packages/cart/ui, routes/cart, shared/features/cart/components                                          |
 
 ## Вибір структури
 
