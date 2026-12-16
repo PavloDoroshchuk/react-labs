@@ -1,3 +1,4 @@
+import { produce } from 'immer'
 import { defaultMilk } from '../data/menu.js'
 
 /**
@@ -5,8 +6,7 @@ import { defaultMilk } from '../data/menu.js'
  *   { customerName: 'Оля', items: [{ id, drink, size, milk, syrups }] }
  * customerName — текст поля «Ім'я гостя», items — додані напої.
  *
- * Порожня чернетка заморожена (Object.freeze), як і її масив items:
- * ред'юсер не може її змінити, лише повернути нову чернетку.
+ * Порожня чернетка заморожена (Object.freeze), як і її масив items.
  */
 export const emptyDraft = Object.freeze({
   customerName: '',
@@ -39,57 +39,46 @@ export const emptyDraft = Object.freeze({
  *
  * Невідома дія кидає помилку з назвою її type.
  */
-export function draftReducer(state, action) {
+export const draftReducer = produce((draft, action) => {
   switch (action.type) {
     case 'customer_changed':
-      return { ...state, customerName: action.name }
+      draft.customerName = action.name
+      break
     case 'drink_added':
-      return {
-        ...state,
-        items: [
-          ...state.items,
-          {
-            id: action.id,
-            drink: action.drink,
-            size: 'M',
-            milk: defaultMilk(action.drink),
-            syrups: [],
-          },
-        ],
-      }
-    case 'size_chosen':
-      return {
-        ...state,
-        items: state.items.map((item) =>
-          item.id === action.itemId ? { ...item, size: action.size } : item,
-        ),
-      }
-    case 'milk_chosen':
-      return {
-        ...state,
-        items: state.items.map((item) =>
-          item.id === action.itemId ? { ...item, milk: action.milk } : item,
-        ),
-      }
-    case 'syrup_toggled':
-      return {
-        ...state,
-        items: state.items.map((item) => {
-          if (item.id !== action.itemId) return item
-          const syrups = item.syrups.includes(action.syrup)
-            ? item.syrups.filter((syrup) => syrup !== action.syrup)
-            : [...item.syrups, action.syrup]
-          return { ...item, syrups }
-        }),
-      }
+      draft.items.push({
+        id: action.id,
+        drink: action.drink,
+        size: 'M',
+        milk: defaultMilk(action.drink),
+        syrups: [],
+      })
+      break
+    case 'size_chosen': {
+      const item = draft.items.find((item) => item.id === action.itemId)
+      if (item) item.size = action.size
+      break
+    }
+    case 'milk_chosen': {
+      const item = draft.items.find((item) => item.id === action.itemId)
+      if (item) item.milk = action.milk
+      break
+    }
+    case 'syrup_toggled': {
+      const item = draft.items.find((item) => item.id === action.itemId)
+      if (!item) break
+      item.syrups = item.syrups.includes(action.syrup)
+        ? item.syrups.filter((syrup) => syrup !== action.syrup)
+        : [...item.syrups, action.syrup]
+      break
+    }
     case 'item_removed':
-      return {
-        ...state,
-        items: state.items.filter((item) => item.id !== action.itemId),
-      }
+      draft.items = draft.items.filter((item) => item.id !== action.itemId)
+      break
     case 'draft_cleared':
-      return emptyDraft
+      draft.customerName = emptyDraft.customerName
+      draft.items = []
+      break
     default:
       throw new Error(`Unknown draft action: ${action.type}`)
   }
-}
+})
