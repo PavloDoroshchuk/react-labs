@@ -22,14 +22,43 @@
  *   undoableCounter(createHistory(0), { type: 'incremented' })
  *   // { past: [0], present: 1, future: [] }
  *
- * Поки що кидає помилку. Вимоги — у тестах tests/withUndo.test.js і
- * tests/HistoryButtons.test.jsx.
+ * Історія не зберігає більше limit попередніх станів.
  */
-export function withUndo(/* reducer, limit = 20 */) {
-  throw new Error('Not implemented: withUndo')
+export function withUndo(reducer, limit = 20) {
+  return function undoableReducer(history, action) {
+    if (action.type === 'undo') {
+      if (history.past.length === 0) return history
+      return {
+        past: history.past.slice(0, -1),
+        present: history.past[history.past.length - 1],
+        future: [history.present, ...history.future],
+      }
+    }
+
+    if (action.type === 'redo') {
+      if (history.future.length === 0) return history
+      const [present, ...future] = history.future
+      const past = [...history.past, history.present]
+      return {
+        past: limit > 0 ? past.slice(-limit) : [],
+        present,
+        future,
+      }
+    }
+
+    const present = reducer(history.present, action)
+    if (present === history.present) return history
+
+    const past = [...history.past, history.present]
+    return {
+      past: limit > 0 ? past.slice(-limit) : [],
+      present,
+      future: [],
+    }
+  }
 }
 
 /** Історія, з якої починають: present і порожні past та future. */
-export function createHistory(/* present */) {
-  throw new Error('Not implemented: createHistory')
+export function createHistory(present) {
+  return { past: [], present, future: [] }
 }
