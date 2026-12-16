@@ -1,8 +1,8 @@
 /**
  * Ред'юсер черги замовлень.
  *
- * Стан: { orders: [...] }. Кожне замовлення — як у src/data/orders.js:
- *   { id, number, status, customer: { id, name }, items: [...] }
+ * Стан: { orders: { byId, ids }, customers: { byId, ids } }.
+ * Замовлення зберігає customerId, а напої лишаються всередині замовлення.
  * status — колонка на дошці: 'new' («Нові»), 'brewing' («Готуються»),
  * 'ready' («Готові») або 'served' («Видані»).
  *
@@ -27,10 +27,36 @@
 
 const nextStatus = { new: 'brewing', brewing: 'ready', ready: 'served' }
 
-/** Початковий стан черги з вкладених замовлень, як їх повертає loadOrders(). */
+/** Перетворює вкладені замовлення з loadOrders() на нормалізований стан. */
 export function createInitialState(orders) {
   const lastNumber = Math.max(0, ...orders.map((order) => order.number))
-  return { orders, lastNumber }
+  const ordersById = {}
+  const orderIds = []
+  const customersById = {}
+  const customerIds = []
+
+  for (const order of orders) {
+    const customer = order.customer
+    ordersById[order.id] = {
+      id: order.id,
+      number: order.number,
+      status: order.status,
+      customerId: customer.id,
+      items: order.items,
+    }
+    orderIds.push(order.id)
+
+    if (!customersById[customer.id]) {
+      customersById[customer.id] = customer
+      customerIds.push(customer.id)
+    }
+  }
+
+  return {
+    orders: { byId: ordersById, ids: orderIds },
+    customers: { byId: customersById, ids: customerIds },
+    lastNumber,
+  }
 }
 
 export function queueReducer(state, action) {
@@ -38,64 +64,98 @@ export function queueReducer(state, action) {
     case 'order_placed': {
       const lastNumber =
         state.lastNumber ??
-        Math.max(0, ...state.orders.map((order) => order.number))
+        Math.max(
+          0,
+          ...state.orders.ids.map((id) => state.orders.byId[id].number),
+        )
       const number = lastNumber + 1
+      const { customer, ...placedOrder } = action.order
       const order = {
-        ...action.order,
+        ...placedOrder,
         number,
         status: 'new',
         items: action.order.items.map((item) => ({ ...item, done: false })),
       }
+      const hasCustomer = Boolean(state.customers.byId[customer.id])
       return {
         ...state,
         lastNumber: number,
-        orders: [...state.orders, order],
+        orders: {
+          byId: {
+            ...state.orders.byId,
+            [order.id]: { ...order, customerId: customer.id },
+          },
+          ids: [...state.orders.ids, order.id],
+        },
+        customers: hasCustomer
+          ? state.customers
+          : {
+              byId: { ...state.customers.byId, [customer.id]: customer },
+              ids: [...state.customers.ids, customer.id],
+            },
       }
     }
     case 'item_toggled': {
+      const order = state.orders.byId[action.orderId]
+      if (!order || !order.items.some((item) => item.id === action.itemId)) {
+        return state
+      }
       return {
         ...state,
-        orders: state.orders.map((order) =>
-          order.id === action.orderId
-            ? {
-                ...order,
-                items: order.items.map((item) =>
-                  item.id === action.itemId
-                    ? { ...item, done: !item.done }
-                    : item,
-                ),
-              }
-            : order,
-        ),
+        orders: {
+          ...state.orders,
+          byId: {
+            ...state.orders.byId,
+            [order.id]: {
+              ...order,
+              items: order.items.map((item) =>
+                item.id === action.itemId
+                  ? { ...item, done: !item.done }
+                  : item,
+              ),
+            },
+          },
+        },
       }
     }
     case 'order_advanced': {
+      const order = state.orders.byId[action.orderId]
+      if (!order) return state
       return {
         ...state,
-        orders: state.orders.map((order) =>
-          order.id === action.orderId
-            ? { ...order, status: nextStatus[order.status] }
-            : order,
-        ),
+        orders: {
+          ...state.orders,
+          byId: {
+            ...state.orders.byId,
+            [order.id]: { ...order, status: nextStatus[order.status] },
+          },
+        },
       }
     }
     case 'order_cancelled': {
+      if (!state.orders.byId[action.orderId]) return state
+      const ordersById = { ...state.orders.byId }
+      delete ordersById[action.orderId]
       return {
         ...state,
-        orders: state.orders.filter((order) => order.id !== action.orderId),
+        orders: {
+          byId: ordersById,
+          ids: state.orders.ids.filter((id) => id !== action.orderId),
+        },
       }
     }
     case 'customer_renamed': {
-      const order = state.orders.find(
-        (o) => o.customer.id === action.customerId,
-      )
+      const customer = state.customers.byId[action.customerId]
+      if (!customer) return state
       return {
         ...state,
-        orders: state.orders.map((o) =>
-          o === order
-            ? { ...o, customer: { ...o.customer, name: action.name } }
-            : o,
-        ),
+        customers: {
+          ...state.customers,
+          byId: {
+            ...state.customers.byId,
+            [customer.id]: { ...customer, name: action.name },
+          },
+        },
       }
     }
     default:
@@ -108,10 +168,18 @@ export function queueReducer(state, action) {
  * гостем і напоями.
  */
 export function selectColumn(state, status) {
-  return state.orders.filter((order) => order.status === status)
+  return state.orders.ids
+    .map((id) => selectOrder(state, id))
+    .filter((order) => order.status === status)
 }
 
 /** Замовлення за id разом із гостем і напоями; undefined, якщо його немає. */
 export function selectOrder(state, id) {
-  return state.orders.find((order) => order.id === id)
+  const order = state.orders.byId[id]
+  if (!order) return undefined
+  const { customerId, ...orderDetails } = order
+  return {
+    ...orderDetails,
+    customer: state.customers.byId[customerId],
+  }
 }
