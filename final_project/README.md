@@ -1,32 +1,117 @@
-# React + TypeScript + Vite
+# Каталог товарів
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Навчальний односторінковий застосунок для перегляду, пошуку, створення,
+редагування та видалення товарів. Дані завантажуються з DummyJSON, а локальні
+зміни зберігаються в браузері через Zustand і `localStorage`.
 
-Currently, two official plugins are available:
+## Технології
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19
+- TypeScript у strict-режимі
+- Vite
+- React Router
+- React Hook Form
+- Zod
+- Zustand
+- ESLint і Prettier
 
-## React Compiler
+## Запуск
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+cp .env.example .env
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Застосунок доступний за адресою `http://localhost:5173`.
+
+Перевірка кодової бази:
+
+```bash
+npm run lint
+npm run format:check
+npm run build
+```
+
+Базова адреса API налаштовується змінною `VITE_API_BASE_URL`.
+
+## Маршрути
+
+- `/` — список і пошук товарів
+- `/products/new` — створення товару
+- `/products/:id` — деталі товару
+- `/products/:id/edit` — редагування товару
+- `/cart` — кошик
+- Будь-який інший маршрут — сторінка 404
+
+## Структура компонентів
+
+```mermaid
+flowchart TD
+  App --> Header
+  App --> ProductsPage
+  App --> ProductPage
+  App --> ProductFormPage
+  App --> CartPage
+  App --> NotFoundPage
+  ProductsPage --> ProductList
+  ProductList --> ProductItem["Картка товару × N"]
+  ProductPage --> ProductForm["Форма товару на маршруті редагування"]
+  ProductFormPage --> ProductForm
+  CartPage --> CartItem["Елемент кошика × N"]
+```
+
+## Потік даних
+
+```mermaid
+flowchart TD
+  API[("DummyJSON API")] -- read --> ProductData["API-модуль і hooks"]
+  ProductData -- products --> ProductsPage
+  ProductData -- product --> ProductPage
+  Changes[("Zustand: ProductChangesStore")] -- added, updated, deleted --> ProductData
+  ProductFormPage -- created, updated --> Changes
+  ProductPage -- deleted --> Changes
+  Cart[("Zustand: CartStore")] -- count --> Header
+  Cart -- items, quantity --> CartPage
+  ProductPage -- add --> Cart
+  CartPage -- change, remove --> Cart
+  Changes -- persist --> LocalStorage[("localStorage")]
+  Cart -- persist --> LocalStorage
+```
+
+## Локальні зміни
+
+DummyJSON не зберігає зміни. Додані товари мають унікальні `local-*` ID.
+Редагування та видалення API-товарів і локальних товарів зберігаються
+локально. Видалені товари приховуються в списку й на прямому URL. Кошик
+також зберігається в `localStorage`.
+
+## Результат роботи
+
+- налаштовано Vite, ESLint і Prettier;
+- додано маршрути та спільний заголовок;
+- реалізовано завантаження, пошук, помилки, retry і порожні стани;
+- додано локальний merge added/updated/deleted даних;
+- створено спільну форму з Zod і React Hook Form;
+- додано підтвердження видалення;
+- реалізовано кошик із кількістю та загальною сумою;
+- додано видимий skip-link і фокуси клавіатурою.
+
+## Доступність
+
+Структурна перевірка всіх маршрутів виконана: один `h1`, назви елементів,
+підписи полів, атрибути `alt`, видимий фокус і відсутні дублікати ID.
+
+Основний сценарій пройдено клавіатурою: створення товару, додавання в кошик,
+зміна кількості та видалення.
+
+axe DevTools: перевірка ще не виконана студентом. Цей пункт слід завершити
+на кожному маршруті до оголошення Кроку 8 повністю виконаним.
+
+## Розгортання
+
+Для деплою на Vercel у налаштуваннях проекту потрібно задати
+`VITE_API_BASE_URL=https://dummyjson.com`. Конфігурація `vercel.json`
+перенаправляє внутрішні маршрути на `index.html`.
+
+Публічна адреса Vercel: не вказана.

@@ -58,8 +58,6 @@ Writes are simulated: the server saves nothing. Therefore:
 9. **README.** What the app does, how to run it, Vercel URL, component tree and data flow as Mermaid `flowchart TD`, summary of work, axe result, record of AI use. _Done when:_ both diagrams render on GitHub and match the code.
 10. **Zustand** Shared state uses Zustand
 
-This step overrides AGENTS.md wherever it mentions Context or useReducer.
-
 Add Zustand as an approved dependency.
 Use two stores: one for the cart (used in step 7) and one for local product changes (used in steps 4 to 6).
 Keep the existing data rules. Save both stores to localStorage with the persist middleware, and handle broken stored data without crashing.
