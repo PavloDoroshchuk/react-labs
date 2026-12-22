@@ -26,7 +26,7 @@ export function useProduct(id: string) {
   })
 
   useEffect(() => {
-    if (localProduct || isDeleted) return
+    if (!id || localProduct || isDeleted) return
 
     const controller = new AbortController()
 

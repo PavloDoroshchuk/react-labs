@@ -1,15 +1,54 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { deleteProduct } from '../api/products'
 import { DataState } from '../components/DataState'
 import { useProduct } from '../hooks/useProduct'
+import { useProductChangesStore } from '../stores/productChangesStore'
 
 function ProductPage() {
   const { id } = useParams()
   const { product, status, error, retry } = useProduct(id ?? '')
+  const added = useProductChangesStore((store) => store.added)
+  const deleteStoredProduct = useProductChangesStore(
+    (store) => store.deleteProduct,
+  )
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
+  const [deleting, setDeleting] = useState(false)
+  const [deleted, setDeleted] = useState(false)
+  const isLocalProduct = added.some(
+    (addedProduct) => String(addedProduct.id) === id,
+  )
 
   useEffect(() => {
     document.title = product ? `${product.title} | Каталог` : 'Товар | Каталог'
   }, [product])
+
+  const handleDelete = async () => {
+    if (!id) return
+
+    setDeleteError('')
+    setDeleting(true)
+    const controller = new AbortController()
+
+    try {
+      if (!isLocalProduct) {
+        await deleteProduct(id, controller.signal)
+      }
+
+      deleteStoredProduct(id)
+      setDeleted(true)
+      setConfirmDelete(false)
+    } catch (requestError) {
+      setDeleteError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'Не вдалося видалити товар',
+      )
+    } finally {
+      setDeleting(false)
+    }
+  }
 
   if (status !== 'success') {
     return (
@@ -21,6 +60,15 @@ function ProductPage() {
   }
 
   if (!product) {
+    if (deleted) {
+      return (
+        <section>
+          <h1>Товар видалено</h1>
+          <Link to="/">Повернутися до каталогу</Link>
+        </section>
+      )
+    }
+
     return (
       <section>
         <h1>Товар не знайдено</h1>
@@ -54,7 +102,37 @@ function ProductPage() {
         <dt>Наявність</dt>
         <dd>{product.stock} шт.</dd>
       </dl>
-      <Link to={`/products/${id}/edit`}>Редагувати товар</Link>
+      {deleteError && <p role="alert">{deleteError}</p>}
+      {deleted ? (
+        <p role="status">Товар видалено</p>
+      ) : (
+        <div className="product-actions">
+          <Link to={`/products/${id}/edit`}>Редагувати товар</Link>
+          {confirmDelete ? (
+            <div
+              className="delete-confirmation"
+              role="group"
+              aria-label="Підтвердження видалення"
+            >
+              <p>Видалити цей товар?</p>
+              <button type="button" onClick={handleDelete} disabled={deleting}>
+                {deleting ? 'Видалення...' : 'Так, видалити'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(false)}
+                disabled={deleting}
+              >
+                Скасувати
+              </button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setConfirmDelete(true)}>
+              Видалити товар
+            </button>
+          )}
+        </div>
+      )}
     </section>
   )
 }

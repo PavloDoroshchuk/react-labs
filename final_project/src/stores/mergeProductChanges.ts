@@ -19,9 +19,9 @@ export function mergeProductChanges(
     .filter((product) => !deleted.has(String(product.id)))
     .map((product) => updated.get(String(product.id)) ?? product)
 
-  const added = changes.added.filter(
-    (product) => !deleted.has(String(product.id)),
-  )
+  const added = changes.added
+    .filter((product) => !deleted.has(String(product.id)))
+    .map((product) => updated.get(String(product.id)) ?? product)
 
   return [...added, ...mergedApiProducts]
 }

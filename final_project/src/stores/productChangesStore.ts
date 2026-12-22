@@ -72,7 +72,15 @@ export const useProductChangesStore = create<ProductChangesState>()(
         })),
       deleteProduct: (id) =>
         set((state) => ({
-          deletedIds: state.deletedIds.includes(id)
+          added: state.added.filter(
+            (product) => String(product.id) !== String(id),
+          ),
+          updated: state.updated.filter(
+            (product) => String(product.id) !== String(id),
+          ),
+          deletedIds: state.deletedIds.some(
+            (deletedId) => String(deletedId) === String(id),
+          )
             ? state.deletedIds
             : [...state.deletedIds, id],
         })),

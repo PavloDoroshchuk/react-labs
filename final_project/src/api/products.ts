@@ -46,3 +46,64 @@ export async function getProduct(
   const response = await fetch(`${apiBaseUrl}/products/${id}`, { signal })
   return readJson<Product>(response)
 }
+
+export type ProductInput = {
+  title: string
+  description: string
+  price: number
+  thumbnail: string
+  category: string
+  brand?: string
+  stock: number
+}
+
+export async function createProduct(
+  input: ProductInput,
+  signal: AbortSignal,
+): Promise<Product> {
+  const response = await fetch(`${apiBaseUrl}/products/add`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+    signal,
+  })
+
+  const product = await readJson<Partial<Product>>(response)
+  return {
+    ...input,
+    id: product.id ?? 0,
+    rating: product.rating ?? 0,
+  }
+}
+
+export async function updateProduct(
+  id: string,
+  input: ProductInput,
+  signal: AbortSignal,
+): Promise<Product> {
+  const response = await fetch(`${apiBaseUrl}/products/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+    signal,
+  })
+
+  const product = await readJson<Partial<Product>>(response)
+  return {
+    ...input,
+    id: id,
+    rating: product.rating ?? 0,
+  }
+}
+
+export async function deleteProduct(
+  id: string,
+  signal: AbortSignal,
+): Promise<void> {
+  const response = await fetch(`${apiBaseUrl}/products/${id}`, {
+    method: 'DELETE',
+    signal,
+  })
+
+  await readJson<unknown>(response)
+}
