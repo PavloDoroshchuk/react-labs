@@ -56,6 +56,17 @@ Writes are simulated: the server saves nothing. Therefore:
 7. **Cart.** Add, change quantity, remove, counter in the header. _Done when:_ header and cart page always agree.
 8. **Accessibility check.** _Done when:_ the student has run axe DevTools on every route with no violations and completed the main flow by keyboard.
 9. **README.** What the app does, how to run it, Vercel URL, component tree and data flow as Mermaid `flowchart TD`, summary of work, axe result, record of AI use. _Done when:_ both diagrams render on GitHub and match the code.
+10. **Zustand** Switch shared state to Zustand
+
+This step overrides AGENTS.md wherever it mentions Context or useReducer.
+
+Add Zustand as an approved dependency.
+Use two stores: one for the cart (used in step 7) and one for local product changes (used in steps 4 to 6).
+Keep the existing data rules. Save both stores to localStorage with the persist middleware, and handle broken stored data without crashing.
+Components select only the state they need.
+Keep form values in React Hook Form and one-component state in useState.
+Update AGENTS.md: the shared state rule, steps 4 and 7, and the data flow diagram.
+Do not build any features yet. Stop and explain the changes.
 
 ## Planned component tree
 
