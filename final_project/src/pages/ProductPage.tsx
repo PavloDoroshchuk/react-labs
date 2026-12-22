@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { deleteProduct } from '../api/products'
 import { DataState } from '../components/DataState'
 import { useProduct } from '../hooks/useProduct'
+import { useCartStore } from '../stores/cartStore'
 import { useProductChangesStore } from '../stores/productChangesStore'
 
 function ProductPage() {
@@ -12,6 +13,7 @@ function ProductPage() {
   const deleteStoredProduct = useProductChangesStore(
     (store) => store.deleteProduct,
   )
+  const addToCart = useCartStore((store) => store.addProduct)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleteError, setDeleteError] = useState('')
   const [deleting, setDeleting] = useState(false)
@@ -108,6 +110,9 @@ function ProductPage() {
       ) : (
         <div className="product-actions">
           <Link to={`/products/${id}/edit`}>Редагувати товар</Link>
+          <button type="button" onClick={() => addToCart(product)}>
+            Додати в кошик
+          </button>
           {confirmDelete ? (
             <div
               className="delete-confirmation"
