@@ -1,6 +1,11 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 
 function NotFoundPage() {
+  useEffect(() => {
+    document.title = 'Сторінку не знайдено | Каталог'
+  }, [])
+
   return (
     <section>
       <h1>Сторінку не знайдено</h1>

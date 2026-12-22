@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useCartStore } from '../stores/cartStore'
 
@@ -9,6 +10,10 @@ function CartPage() {
     (sum, item) => sum + item.product.price * item.quantity,
     0,
   )
+
+  useEffect(() => {
+    document.title = 'Кошик | Каталог'
+  }, [])
 
   return (
     <section>

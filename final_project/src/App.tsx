@@ -10,8 +10,11 @@ import ProductsPage from './pages/ProductsPage'
 function App() {
   return (
     <div className="app">
+      <a className="skip-link" href="#main-content">
+        Перейти до основного вмісту
+      </a>
       <Header />
-      <main className="main-content">
+      <main className="main-content" id="main-content" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<ProductsPage />} />
           <Route path="/products/new" element={<ProductFormPage />} />
