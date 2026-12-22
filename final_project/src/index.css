@@ -7,3 +7,14 @@
 body {
   margin: 0;
 }
+
+a {
+  color: #1d4ed8;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
