@@ -10,7 +10,9 @@ function ProductList({ products }: ProductListProps) {
     <ul className="product-list">
       {products.map((product) => (
         <li className="product-card" key={product.id}>
-          <img src={product.thumbnail} alt={product.title} />
+          {product.thumbnail && (
+            <img src={product.thumbnail} alt={product.title} />
+          )}
           <div>
             <h2>
               <Link to={`/products/${product.id}`}>{product.title}</Link>

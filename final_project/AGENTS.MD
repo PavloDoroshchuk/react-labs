@@ -41,7 +41,7 @@ Writes are simulated: the server saves nothing. Therefore:
 - Every request made in `useEffect` is cancelled with `AbortController`.
 - Every data view has loading, error with retry, and empty states.
 - Components receive data through props. Lists use stable keys.
-- Shared state (cart, local product changes) uses Context with `useReducer`.
+- Shared state (cart, local product changes) uses Zustand stores.
 - Custom hooks must remove real duplication.
 - Accessibility from the start: semantic HTML, labels, visible focus, full keyboard use. Invalid fields have `aria-invalid` and `aria-describedby`.
 
@@ -50,13 +50,13 @@ Writes are simulated: the server saves nothing. Therefore:
 1. **Setup.** Vite project, ESLint, Prettier with a `format:check` script, `.env.example`, `vercel.json` rewriting all paths to `/index.html`. _Done when:_ the empty app is live on Vercel.
 2. **Routing and layout.** Header, all routes with placeholders, 404. _Done when:_ refreshing an inner URL on Vercel works.
 3. **Reading.** API module, data hook, list, search, details, page titles. _Done when:_ all states work and fast navigation shows no stale data.
-4. **Local changes store.** Reducer, context, localStorage, merge logic. _Done when:_ changes survive a refresh and broken stored data does not crash the app.
+4. **Local changes store.** Zustand store, persist middleware, localStorage, merge logic. _Done when:_ changes survive a refresh and broken stored data does not crash the app.
 5. **Create and edit.** One shared form, Zod schema, success and server error messages. _Done when:_ POST and PUT or PATCH work and invalid input is not sent.
 6. **Delete.** Confirmation step, success and error feedback. _Done when:_ the deleted product stays gone after refresh.
-7. **Cart.** Add, change quantity, remove, counter in the header. _Done when:_ header and cart page always agree.
+7. **Cart.** Zustand cart store, add, change quantity, remove, counter in the header. _Done when:_ header and cart page always agree.
 8. **Accessibility check.** _Done when:_ the student has run axe DevTools on every route with no violations and completed the main flow by keyboard.
 9. **README.** What the app does, how to run it, Vercel URL, component tree and data flow as Mermaid `flowchart TD`, summary of work, axe result, record of AI use. _Done when:_ both diagrams render on GitHub and match the code.
-10. **Zustand** Switch shared state to Zustand
+10. **Zustand** Shared state uses Zustand
 
 This step overrides AGENTS.md wherever it mentions Context or useReducer.
 
@@ -87,11 +87,11 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  Cart[("CartContext")] -- count --> Header
+  Cart[("CartStore")] -- count --> Header
   Cart -- items --> CartPage
   ProductPage -- "dispatch added" --> Cart
   CartPage -- "dispatch changed, removed" --> Cart
-  Changes[("ProductChangesContext")] -- changes --> ProductsPage
+  Changes[("ProductChangesStore")] -- changes --> ProductsPage
   Changes -- changes --> ProductPage
   ProductFormPage -- "dispatch created, updated" --> Changes
   ProductPage -- "dispatch deleted" --> Changes

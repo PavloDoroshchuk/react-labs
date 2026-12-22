@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getProducts, type Product } from '../api/products'
+import { mergeProductChanges } from '../stores/mergeProductChanges'
+import { useProductChangesStore } from '../stores/productChangesStore'
 
 type ProductsState = {
   query: string
@@ -10,6 +12,9 @@ type ProductsState = {
 
 export function useProducts(query: string) {
   const [retry, setRetry] = useState(0)
+  const added = useProductChangesStore((store) => store.added)
+  const updated = useProductChangesStore((store) => store.updated)
+  const deletedIds = useProductChangesStore((store) => store.deletedIds)
   const [state, setState] = useState<ProductsState>({
     query,
     products: [],
@@ -44,12 +49,16 @@ export function useProducts(query: string) {
       })
 
     return () => controller.abort()
-  }, [query, retry])
+  }, [query, retry, added, updated, deletedIds])
 
   const isCurrentQuery = state.query === query
+  const mergedProducts = mergeProductChanges(
+    isCurrentQuery ? state.products : [],
+    { added, updated, deletedIds },
+  )
 
   return {
-    products: isCurrentQuery ? state.products : [],
+    products: isCurrentQuery ? mergedProducts : [],
     status: isCurrentQuery ? state.status : ('loading' as const),
     error: isCurrentQuery ? state.error : '',
     retry: () => {

@@ -32,11 +32,13 @@ function ProductPage() {
   return (
     <section>
       <h1>{product.title}</h1>
-      <img
-        className="product-detail-image"
-        src={product.thumbnail}
-        alt={product.title}
-      />
+      {product.thumbnail && (
+        <img
+          className="product-detail-image"
+          src={product.thumbnail}
+          alt={product.title}
+        />
+      )}
       <p>{product.description}</p>
       <dl>
         <dt>Ціна</dt>

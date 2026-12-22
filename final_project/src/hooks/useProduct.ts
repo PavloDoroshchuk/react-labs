@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getProduct, type Product } from '../api/products'
+import { useProductChangesStore } from '../stores/productChangesStore'
 
 type ProductState = {
   id: string
@@ -10,6 +11,13 @@ type ProductState = {
 
 export function useProduct(id: string) {
   const [retry, setRetry] = useState(0)
+  const added = useProductChangesStore((store) => store.added)
+  const updated = useProductChangesStore((store) => store.updated)
+  const deletedIds = useProductChangesStore((store) => store.deletedIds)
+  const localProduct =
+    added.find((product) => String(product.id) === id) ??
+    updated.find((product) => String(product.id) === id)
+  const isDeleted = deletedIds.some((deletedId) => String(deletedId) === id)
   const [state, setState] = useState<ProductState>({
     id,
     product: null,
@@ -18,6 +26,8 @@ export function useProduct(id: string) {
   })
 
   useEffect(() => {
+    if (localProduct || isDeleted) return
+
     const controller = new AbortController()
 
     getProduct(id, controller.signal)
@@ -44,13 +54,25 @@ export function useProduct(id: string) {
       })
 
     return () => controller.abort()
-  }, [id, retry])
+  }, [id, retry, localProduct, isDeleted])
 
   const isCurrentId = state.id === id
 
   return {
-    product: isCurrentId ? state.product : null,
-    status: isCurrentId ? state.status : ('loading' as const),
+    product: isDeleted
+      ? null
+      : localProduct
+        ? localProduct
+        : isCurrentId
+          ? state.product
+          : null,
+    status: isDeleted
+      ? ('success' as const)
+      : localProduct
+        ? ('success' as const)
+        : isCurrentId
+          ? state.status
+          : ('loading' as const),
     error: isCurrentId ? state.error : '',
     retry: () => {
       setState({
