@@ -99,11 +99,23 @@ function ProductFormPage({ isEditing = false }: ProductFormPageProps) {
   }
 
   return (
-    <section>
-      <h1>{isEditing ? 'Редагування товару' : 'Створення товару'}</h1>
-      {serverError && <p role="alert">{serverError}</p>}
+    <section className="form-page">
+      <header className="page-title">
+        <p className="eyebrow">Керування каталогом</p>
+        <h1>{isEditing ? 'Редагування товару' : 'Створення товару'}</h1>
+        <p className="page-description">
+          {isEditing
+            ? 'Оновіть інформацію про товар'
+            : 'Додайте товар до каталогу'}
+        </p>
+      </header>
+      {serverError && (
+        <p className="notice-error" role="alert">
+          {serverError}
+        </p>
+      )}
       {successMessage && (
-        <div role="status">
+        <div className="notice-success" role="status">
           <p>{successMessage}</p>
           {isEditing && id && (
             <button type="button" onClick={() => navigate(`/products/${id}`)}>
@@ -112,12 +124,14 @@ function ProductFormPage({ isEditing = false }: ProductFormPageProps) {
           )}
         </div>
       )}
-      <ProductForm
-        key={isEditing ? id : 'new-product'}
-        initialValues={isEditing ? (product ?? undefined) : undefined}
-        submitLabel={isEditing ? 'Зберегти зміни' : 'Створити товар'}
-        onSubmit={handleSubmit}
-      />
+      <div className="form-panel">
+        <ProductForm
+          key={isEditing ? id : 'new-product'}
+          initialValues={isEditing ? (product ?? undefined) : undefined}
+          submitLabel={isEditing ? 'Зберегти зміни' : 'Створити товар'}
+          onSubmit={handleSubmit}
+        />
+      </div>
     </section>
   )
 }

@@ -7,10 +7,13 @@ function NotFoundPage() {
   }, [])
 
   return (
-    <section>
+    <section className="not-found-page">
+      <p className="eyebrow">Помилка 404</p>
       <h1>Сторінку не знайдено</h1>
-      <p>Такої сторінки не існує.</p>
-      <Link to="/">Повернутися до каталогу</Link>
+      <p>Перевірте адресу або поверніться до каталогу</p>
+      <Link className="button" to="/">
+        Повернутися до каталогу
+      </Link>
     </section>
   )
 }

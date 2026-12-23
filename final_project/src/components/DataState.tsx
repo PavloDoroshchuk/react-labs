@@ -6,11 +6,15 @@ type DataStateProps = {
 
 export function DataState({ status, error, onRetry }: DataStateProps) {
   if (status === 'loading') {
-    return <p role="status">Завантаження...</p>
+    return (
+      <p className="state-panel state-panel-loading" role="status">
+        Завантаження
+      </p>
+    )
   }
 
   return (
-    <div role="alert">
+    <div className="state-panel state-panel-error" role="alert">
       <p>{error || 'Сталася помилка'}</p>
       <button type="button" onClick={onRetry}>
         Спробувати ще раз

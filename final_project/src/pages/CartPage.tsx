@@ -16,15 +16,30 @@ function CartPage() {
   }, [])
 
   return (
-    <section>
-      <h1>Кошик</h1>
+    <section className="cart-page">
+      <header className="page-title">
+        <p className="eyebrow">Ваш вибір</p>
+        <h1>Кошик</h1>
+        <p className="page-description">Позицій у кошику: {items.length}</p>
+      </header>
       {items.length === 0 ? (
-        <p role="status">Кошик порожній.</p>
+        <p className="state-panel empty-state" role="status">
+          Кошик порожній
+        </p>
       ) : (
         <>
           <ul className="cart-list">
             {items.map((item) => (
               <li className="cart-item" key={item.product.id}>
+                <div className="cart-product-media">
+                  {item.product.thumbnail && (
+                    <img
+                      className="cart-product-image"
+                      src={item.product.thumbnail}
+                      alt=""
+                    />
+                  )}
+                </div>
                 <div>
                   <h2>
                     <Link to={`/products/${item.product.id}`}>
@@ -47,6 +62,7 @@ function CartPage() {
                 />
                 <strong>{item.product.price * item.quantity} $</strong>
                 <button
+                  className="button-danger"
                   type="button"
                   onClick={() => removeProduct(item.product.id)}
                 >

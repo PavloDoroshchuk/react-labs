@@ -173,8 +173,12 @@ function ProductForm({
         )}
       </div>
 
-      <button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? 'Збереження...' : submitLabel}
+      <button
+        className="button button-primary"
+        type="submit"
+        disabled={isSubmitting}
+      >
+        {isSubmitting ? 'Збереження' : submitLabel}
       </button>
     </form>
   )

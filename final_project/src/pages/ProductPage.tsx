@@ -64,7 +64,7 @@ function ProductPage() {
   if (!product) {
     if (deleted) {
       return (
-        <section>
+        <section className="product-page">
           <h1>Товар видалено</h1>
           <Link to="/">Повернутися до каталогу</Link>
         </section>
@@ -72,7 +72,7 @@ function ProductPage() {
     }
 
     return (
-      <section>
+      <section className="product-page">
         <h1>Товар не знайдено</h1>
         <Link to="/">До каталогу</Link>
       </section>
@@ -80,64 +80,96 @@ function ProductPage() {
   }
 
   return (
-    <section>
-      <h1>{product.title}</h1>
-      {product.thumbnail && (
-        <img
-          className="product-detail-image"
-          src={product.thumbnail}
-          alt={product.title}
-        />
-      )}
-      <p>{product.description}</p>
-      <dl>
-        <dt>Ціна</dt>
-        <dd>{product.price} $</dd>
-        <dt>Категорія</dt>
-        <dd>{product.category}</dd>
-        {product.brand && (
-          <>
-            <dt>Бренд</dt>
-            <dd>{product.brand}</dd>
-          </>
-        )}
-        <dt>Наявність</dt>
-        <dd>{product.stock} шт.</dd>
-      </dl>
-      {deleteError && <p role="alert">{deleteError}</p>}
-      {deleted ? (
-        <p role="status">Товар видалено</p>
-      ) : (
-        <div className="product-actions">
-          <Link to={`/products/${id}/edit`}>Редагувати товар</Link>
-          <button type="button" onClick={() => addToCart(product)}>
-            Додати в кошик
-          </button>
-          {confirmDelete ? (
-            <div
-              className="delete-confirmation"
-              role="group"
-              aria-label="Підтвердження видалення"
-            >
-              <p>Видалити цей товар?</p>
-              <button type="button" onClick={handleDelete} disabled={deleting}>
-                {deleting ? 'Видалення...' : 'Так, видалити'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(false)}
-                disabled={deleting}
-              >
-                Скасувати
-              </button>
-            </div>
-          ) : (
-            <button type="button" onClick={() => setConfirmDelete(true)}>
-              Видалити товар
-            </button>
+    <section className="product-page">
+      <Link className="back-link" to="/">
+        До каталогу
+      </Link>
+      <div className="product-detail-layout">
+        <div className="product-detail-media">
+          {product.thumbnail && (
+            <img
+              className="product-detail-image"
+              src={product.thumbnail}
+              alt={product.title}
+            />
           )}
         </div>
-      )}
+        <div className="product-detail-info">
+          <p className="eyebrow">{product.category}</p>
+          <h1>{product.title}</h1>
+          <p className="product-description">{product.description}</p>
+          <p className="product-detail-price">{product.price} $</p>
+          <dl className="product-facts">
+            {product.brand && (
+              <>
+                <dt>Бренд</dt>
+                <dd>{product.brand}</dd>
+              </>
+            )}
+            <dt>Наявність</dt>
+            <dd>{product.stock} шт.</dd>
+          </dl>
+          {deleteError && (
+            <p className="notice-error" role="alert">
+              {deleteError}
+            </p>
+          )}
+          {deleted ? (
+            <p className="notice-success" role="status">
+              Товар видалено
+            </p>
+          ) : (
+            <div className="product-actions">
+              <Link
+                className="button button-primary"
+                to={`/products/${id}/edit`}
+              >
+                Редагувати товар
+              </Link>
+              <button
+                className="button-secondary"
+                type="button"
+                onClick={() => addToCart(product)}
+              >
+                Додати в кошик
+              </button>
+              {confirmDelete ? (
+                <div
+                  className="delete-confirmation"
+                  role="group"
+                  aria-label="Підтвердження видалення"
+                >
+                  <p>Видалити цей товар?</p>
+                  <button
+                    className="button-danger"
+                    type="button"
+                    onClick={handleDelete}
+                    disabled={deleting}
+                  >
+                    {deleting ? 'Видалення' : 'Так, видалити'}
+                  </button>
+                  <button
+                    className="button-secondary"
+                    type="button"
+                    onClick={() => setConfirmDelete(false)}
+                    disabled={deleting}
+                  >
+                    Скасувати
+                  </button>
+                </div>
+              ) : (
+                <button
+                  className="button-danger"
+                  type="button"
+                  onClick={() => setConfirmDelete(true)}
+                >
+                  Видалити товар
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
     </section>
   )
 }

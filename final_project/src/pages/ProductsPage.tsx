@@ -20,23 +20,37 @@ function ProductsPage() {
   }, [searchInput])
 
   return (
-    <section>
-      <div className="page-heading">
-        <h1>Список товарів</h1>
-        <Link to="/products/new">Додати товар</Link>
+    <section className="catalog-page">
+      <header className="catalog-heading">
+        <div className="catalog-heading-copy">
+          <h1>Список товарів</h1>
+          <p>Переглядайте й редагуйте товари, додавайте їх до кошика</p>
+        </div>
+        <Link className="button button-primary" to="/products/new">
+          Додати товар
+        </Link>
+      </header>
+      <div className="catalog-toolbar">
+        <div className="search-field">
+          <label htmlFor="product-search">Пошук товарів</label>
+          <input
+            id="product-search"
+            type="search"
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            placeholder="Назва товару"
+          />
+        </div>
+        {status === 'success' && (
+          <p className="result-count">Знайдено: {products.length}</p>
+        )}
       </div>
-      <label htmlFor="product-search">Пошук товарів</label>
-      <input
-        id="product-search"
-        type="search"
-        value={searchInput}
-        onChange={(event) => setSearchInput(event.target.value)}
-        placeholder="Назва товару"
-      />
       {status !== 'success' ? (
-        <DataState status={status} error={error} onRetry={() => retry()} />
+        <DataState status={status} error={error} onRetry={retry} />
       ) : products.length === 0 ? (
-        <p role="status">Товарів не знайдено.</p>
+        <p className="state-panel empty-state" role="status">
+          Товарів не знайдено
+        </p>
       ) : (
         <ProductList products={products} />
       )}

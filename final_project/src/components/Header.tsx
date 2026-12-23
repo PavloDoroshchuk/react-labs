@@ -14,8 +14,13 @@ function Header() {
           Каталог товарів
         </NavLink>
         <NavLink to="/cart">
-          Кошик{' '}
-          <span aria-label={`${itemCount} товарів у кошику`}>{itemCount}</span>
+          Кошик
+          <span
+            className="cart-count"
+            aria-label={`Кількість товарів у кошику: ${itemCount}`}
+          >
+            {itemCount}
+          </span>
         </NavLink>
       </nav>
     </header>
